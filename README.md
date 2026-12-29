@@ -182,7 +182,7 @@ Developed and maintained by **Piyush**. Based on original work by Dark & Pyro Te
 
 ## License
 
-**ISC** · Copyright © 2026 **Piyush** (AninetBox Hindi API) · Original work © 2025 Dark & Pyro Team
+**ISC** · Copyright © 2026 **Piyush** (AninetBox Hindi API) 
 
 ### Disclaimer
 
