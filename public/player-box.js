@@ -18,6 +18,8 @@
   const serverRow = document.getElementById("ab-server-row");
   const serverSelect = document.getElementById("ab-server-select");
   const iframe = document.getElementById("ab-iframe");
+  const openWrap = document.getElementById("ab-open-wrap");
+  const openLink = document.getElementById("ab-open-link");
   const seasonWrap = document.getElementById("ab-season-wrap");
   const seasonsEl = document.getElementById("ab-seasons");
   const epWrap = document.getElementById("ab-ep-wrap");
@@ -65,6 +67,15 @@
     });
   }
 
+  function setStreamUrl(url) {
+    if (!url) return;
+    iframe.src = url;
+    if (openWrap && openLink) {
+      openLink.href = url;
+      openWrap.style.display = "flex";
+    }
+  }
+
   function applyServer(idx, label) {
     const s = currentServers[idx];
     if (!s) return;
@@ -81,19 +92,19 @@
         opt.style.background = "#111";
         audioSelect.appendChild(opt);
       });
-      iframe.src = tracks[0].link || sUrl;
+      setStreamUrl(tracks[0].link || sUrl);
       status.textContent = "Playing: " + label + " · " + (tracks[0].language || s.name);
       audioSelect.onchange = function () {
         const ti = Number(audioSelect.value) || 0;
         const tr = currentAudioTracks[ti];
         if (tr && tr.link) {
-          iframe.src = tr.link;
+          setStreamUrl(tr.link);
           status.textContent = "Playing: " + label + " · " + (tr.language || "Audio");
         }
       };
     } else {
       audioRow.style.display = "none";
-      iframe.src = sUrl;
+      setStreamUrl(sUrl);
       status.textContent = "Playing: " + label + " · " + (s.name || "Server " + idx);
     }
   }

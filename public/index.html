@@ -410,8 +410,13 @@
       </div>
 
       <!-- Video Stream Player -->
-      <div style="position:relative;width:100%;aspect-ratio:16/9;background:#050508;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,0.12);margin-bottom:14px;">
-        <iframe id="ab-iframe" title="AninetBox Hindi Stream Player" allowfullscreen allow="autoplay; encrypted-media; fullscreen" style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe>
+      <div style="position:relative;width:100%;aspect-ratio:16/9;background:#050508;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,0.12);margin-bottom:10px;">
+        <iframe id="ab-iframe" title="AninetBox Hindi Stream Player" allowfullscreen allow="autoplay; encrypted-media; fullscreen" referrerpolicy="no-referrer" style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe>
+      </div>
+      <div id="ab-open-wrap" style="display:none;justify-content:flex-end;margin-bottom:12px;">
+        <a id="ab-open-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="width:auto;padding:7px 14px;font-size:12px;border-radius:999px;">
+          Open Player in New Tab ↗
+        </a>
       </div>
 
       <!-- Bottom Season bar (single line) -->
@@ -427,7 +432,7 @@
       </div>
     </section>
 
-    <script src="/player-box.js"></script>
+    <script src="/player-box.js?v=2"></script>
 
     <section class="section" id="features" style="animation-delay:0.2s">
       <div class="section-head">
