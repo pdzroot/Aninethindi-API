@@ -60,7 +60,7 @@ Unknown values fall back to the default provider (`animesalt`).
 
 ## 2. Authentication & CORS
 
-Renime does **not** use API keys.
+AninetBox Hindi API does **not** use API keys.
 
 Access is controlled with `CORS_ORIGIN` in `.env`:
 
@@ -882,7 +882,7 @@ type CatalogItem = {
 
 ## License & credit
 
-**ISC** · Copyright © 2025 **AninetBox Hindi API**
+**ISC** · Copyright © 2026 **Piyush** (AninetBox Hindi API) · Original work © 2025 Dark & Pyro Team
 
 Educational use only. Respect copyright laws and third-party terms of service.
 
