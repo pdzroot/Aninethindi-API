@@ -1,8 +1,7 @@
 /**
- * AnimeWorldIndia Scraper API Server
+ * AninetBox Hindi API Server
  * 
  * Copyright (c) 2025 Dark & Pyro Team
- * Team: Dark & Pyro Team
  * 
  * ⚠️ LEGAL DISCLAIMER:
  * This API is provided for educational and research purposes only.
