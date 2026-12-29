@@ -1,7 +1,7 @@
 /**
  * AninetBox Hindi API Server
  * 
- * Copyright (c) 2025 Dark & Pyro Team
+ * Copyright (c) 2026 Piyush (AninetBox Hindi API)
  * 
  * ⚠️ LEGAL DISCLAIMER:
  * This API is provided for educational and research purposes only.
