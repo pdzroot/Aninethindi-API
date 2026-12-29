@@ -70,10 +70,6 @@
   function setStreamUrl(url) {
     if (!url) return;
     iframe.src = url;
-    if (openWrap && openLink) {
-      openLink.href = url;
-      openWrap.style.display = "flex";
-    }
   }
 
   function applyServer(idx, label) {
@@ -206,7 +202,7 @@
     }
   }
 
-  function loadAnime(id, title, imgUrl) {
+  async function loadAnime(id, title, imgUrl) {
     currentId = id;
     currentTitle = title;
     // Hide search results after selection and show clean selected anime banner
@@ -214,16 +210,59 @@
     if (selectedBox) {
       selectedBox.style.display = "flex";
       selectedTitle.textContent = title;
-      selectedMeta.textContent = "Loading episodes...";
-      if (isRealImg(imgUrl)) selectedImg.src = imgUrl;
-      else selectedImg.src = "";
+      selectedMeta.textContent = "Loading seasons & episodes...";
+      if (selectedImg) {
+        selectedImg.onerror = function () {
+          selectedImg.src = "/aninetbox-logo.svg";
+        };
+        selectedImg.src = isRealImg(imgUrl) ? imgUrl : "/aninetbox-logo.svg";
+      }
     }
     controls.style.display = "flex";
     seasonWrap.style.display = "block";
     seasonSelect.innerHTML = "";
     seasonsEl.innerHTML = "";
 
-    [1].forEach(function (sNum) {
+    // Discover available seasons from /api/info and /api/episodes probes
+    let seasonNums = [1];
+    try {
+      const infoRes = await fetch("/api/info/" + encodeURIComponent(id) + "?provider=" + encodeURIComponent(prov.value));
+      const infoJson = await infoRes.json();
+      const sList = (infoJson.data && (infoJson.data.seasonsList || infoJson.data.seasons)) || [];
+      if (Array.isArray(sList) && sList.length > 0) {
+        const parsed = sList
+          .map(function (s, idx) {
+            if (typeof s === "number") return s;
+            const n = parseInt(s.season || s.number || s.id || String(idx + 1), 10);
+            return isNaN(n) ? idx + 1 : n;
+          })
+          .filter(function (n, i, arr) { return n > 0 && arr.indexOf(n) === i; })
+          .sort(function (a, b) { return a - b; });
+        if (parsed.length) seasonNums = parsed;
+      }
+    } catch {}
+
+    // If only [1] returned, quickly probe season 2..5 in parallel
+    if (seasonNums.length === 1 && seasonNums[0] === 1) {
+      const checks = await Promise.all(
+        [2, 3, 4, 5].map(function (sn) {
+          return fetch(
+            "/api/episodes/" + encodeURIComponent(id) + "/" + sn + "?provider=" + encodeURIComponent(prov.value)
+          )
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+              const eps = (j.data && j.data.episodes) || [];
+              return Array.isArray(eps) && eps.length > 0 ? sn : null;
+            })
+            .catch(function () { return null; });
+        })
+      );
+      checks.forEach(function (sn) {
+        if (sn) seasonNums.push(sn);
+      });
+    }
+
+    seasonNums.forEach(function (sNum, idx) {
       const opt = document.createElement("option");
       opt.value = String(sNum);
       opt.textContent = "Season " + sNum;
@@ -234,7 +273,7 @@
       b.type = "button";
       b.dataset.s = String(sNum);
       b.textContent = "Season " + sNum;
-      b.style.cssText = chipStyle(true);
+      b.style.cssText = chipStyle(idx === 0);
       b.onclick = function () {
         loadSeason(sNum);
       };
@@ -243,7 +282,7 @@
     seasonSelect.onchange = function () {
       loadSeason(Number(seasonSelect.value) || 1);
     };
-    loadSeason(1);
+    loadSeason(seasonNums[0]);
   }
 
   async function doSearch() {
