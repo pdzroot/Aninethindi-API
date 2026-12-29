@@ -355,50 +355,66 @@
       <div class="glass stat"><div class="stat-value">REST</div><div class="stat-label">Interface</div></div>
     </div>
 
-    <section class="glass" id="player-box" style="margin-top:20px;padding:18px;border-radius:20px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
-        <div style="font-weight:700;font-size:15px;">Live Play Stream Box</div>
-        <select id="ab-provider" style="background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.16);border-radius:10px;padding:6px 10px;font-size:12px;">
+    <section class="glass" id="player-box" style="margin-top:20px;padding:18px;border-radius:22px;">
+      <!-- Top bar -->
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+        <div style="font-weight:700;font-size:16px;letter-spacing:-0.01em;">Live Play Stream Box</div>
+        <select id="ab-provider" style="background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.16);border-radius:999px;padding:6px 12px;font-size:12px;outline:none;">
           <option value="animesalt" style="background:#111;">AnimeSalt</option>
           <option value="watchanimeworld" style="background:#111;">WatchAnimeWorld</option>
         </select>
       </div>
+
+      <!-- Search Bar -->
       <div style="display:flex;gap:8px;margin-bottom:12px;">
-        <input id="ab-search" type="text" placeholder="Search Hindi anime (e.g. naruto, solo leveling)..." style="flex:1;min-width:0;background:rgba(255,255,255,0.07);color:#fff;border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:10px 12px;font-size:13px;outline:none;" />
-        <button id="ab-search-btn" type="button" class="btn btn-primary" style="width:auto;padding:10px 16px;font-size:13px;">Search</button>
+        <input id="ab-search" type="text" placeholder="Search Hindi anime by name (e.g. naruto, solo leveling)..." style="flex:1;min-width:0;background:rgba(255,255,255,0.06);color:#fff;border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:10px 13px;font-size:13px;outline:none;" />
+        <button id="ab-search-btn" type="button" class="btn btn-primary" style="width:auto;padding:10px 18px;font-size:13px;border-radius:12px;">Search</button>
       </div>
-      <div id="ab-status" style="font-size:12px;color:rgba(255,255,255,0.68);margin-bottom:10px;">Search any Hindi anime to load seasons, episodes, audio dubs &amp; servers.</div>
+
+      <div id="ab-status" style="font-size:12px;color:rgba(255,255,255,0.65);margin-bottom:10px;">Search any Hindi anime to load details, seasons, episodes, audio &amp; servers.</div>
 
       <!-- Search Results with image + title -->
       <div id="ab-results" style="display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;"></div>
 
+      <!-- Control rows (Aninet Box style) -->
+      <div id="ab-controls" style="display:none;flex-direction:column;gap:10px;margin-bottom:14px;padding:12px;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <span style="font-size:13px;color:rgba(255,255,255,0.6);">Season</span>
+          <select id="ab-season-select" style="min-width:150px;background:rgba(0,0,0,0.45);color:#fff;border:1px solid rgba(255,255,255,0.16);border-radius:999px;padding:7px 14px;font-size:13px;outline:none;"></select>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <span style="font-size:13px;color:rgba(255,255,255,0.6);">Episode</span>
+          <div style="display:flex;align-items:center;gap:10px;background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.16);border-radius:999px;padding:4px 8px;">
+            <button id="ab-ep-prev" type="button" style="width:26px;height:26px;border-radius:999px;border:0;background:transparent;color:#fff;font-size:16px;cursor:pointer;">−</button>
+            <span id="ab-ep-label" style="font-size:13px;font-weight:600;min-width:44px;text-align:center;">1/1</span>
+            <button id="ab-ep-next" type="button" style="width:26px;height:26px;border-radius:999px;border:0;background:transparent;color:#fff;font-size:16px;cursor:pointer;">+</button>
+          </div>
+        </div>
+        <div id="ab-audio-row" style="display:none;align-items:center;justify-content:space-between;gap:12px;">
+          <span style="font-size:13px;color:rgba(255,255,255,0.6);">Audio</span>
+          <select id="ab-audio-select" style="min-width:150px;background:rgba(0,0,0,0.45);color:#fff;border:1px solid rgba(255,255,255,0.16);border-radius:999px;padding:7px 14px;font-size:13px;outline:none;"></select>
+        </div>
+        <div id="ab-server-row" style="display:none;align-items:center;justify-content:space-between;gap:12px;">
+          <span style="font-size:13px;color:rgba(255,255,255,0.6);">Server</span>
+          <select id="ab-server-select" style="min-width:150px;background:rgba(0,0,0,0.45);color:#fff;border:1px solid rgba(255,255,255,0.16);border-radius:999px;padding:7px 14px;font-size:13px;outline:none;"></select>
+        </div>
+      </div>
+
       <!-- Video Stream Player -->
-      <div style="position:relative;width:100%;aspect-ratio:16/9;background:#050508;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,0.12);margin-bottom:12px;">
+      <div style="position:relative;width:100%;aspect-ratio:16/9;background:#050508;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,0.12);margin-bottom:14px;">
         <iframe id="ab-iframe" title="AninetBox Hindi Stream Player" allowfullscreen allow="autoplay; encrypted-media; fullscreen" style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe>
       </div>
 
-      <!-- Audio Language selector -->
-      <div id="ab-audio-wrap" style="display:none;margin-bottom:10px;">
-        <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:6px;">Audio</div>
-        <div id="ab-audios" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-      </div>
-
-      <!-- Server selector -->
-      <div id="ab-server-wrap" style="display:none;margin-bottom:10px;">
-        <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:6px;">Server</div>
-        <div id="ab-servers" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-      </div>
-
-      <!-- Season bar (single line) -->
+      <!-- Bottom Season bar (single line) -->
       <div id="ab-season-wrap" style="display:none;margin-bottom:10px;">
         <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:6px;">Season</div>
         <div id="ab-seasons" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;"></div>
       </div>
 
-      <!-- Episodes grid (1, 2, 3...) -->
+      <!-- Bottom Episode grid (1, 2, 3...) -->
       <div id="ab-ep-wrap" style="display:none;">
         <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:6px;">Episodes</div>
-        <div id="ab-episodes" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;max-height:170px;overflow-y:auto;"></div>
+        <div id="ab-episodes" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;max-height:190px;overflow-y:auto;"></div>
       </div>
     </section>
 

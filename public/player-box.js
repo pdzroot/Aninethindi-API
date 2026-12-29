@@ -4,17 +4,30 @@
   const prov = document.getElementById("ab-provider");
   const status = document.getElementById("ab-status");
   const resultsEl = document.getElementById("ab-results");
+  const controls = document.getElementById("ab-controls");
+  const seasonSelect = document.getElementById("ab-season-select");
+  const epPrev = document.getElementById("ab-ep-prev");
+  const epNext = document.getElementById("ab-ep-next");
+  const epLabel = document.getElementById("ab-ep-label");
+  const audioRow = document.getElementById("ab-audio-row");
+  const audioSelect = document.getElementById("ab-audio-select");
+  const serverRow = document.getElementById("ab-server-row");
+  const serverSelect = document.getElementById("ab-server-select");
   const iframe = document.getElementById("ab-iframe");
-  const audioWrap = document.getElementById("ab-audio-wrap");
-  const audiosEl = document.getElementById("ab-audios");
-  const serverWrap = document.getElementById("ab-server-wrap");
-  const serversEl = document.getElementById("ab-servers");
   const seasonWrap = document.getElementById("ab-season-wrap");
   const seasonsEl = document.getElementById("ab-seasons");
   const epWrap = document.getElementById("ab-ep-wrap");
   const epsEl = document.getElementById("ab-episodes");
 
   if (!qInput || !btn || !prov || !status) return;
+
+  let currentId = "";
+  let currentTitle = "";
+  let currentSeason = 1;
+  let currentEpisodes = [];
+  let currentEpIdx = 0;
+  let currentServers = [];
+  let currentAudioTracks = [];
 
   function isRealImg(u) {
     return u && !u.startsWith("data:image/svg+xml");
@@ -34,100 +47,109 @@
 
   function chipStyle(active) {
     return active
-      ? "padding:6px 12px;border-radius:999px;border:1px solid #a78bfa;background:#7c3aed;color:#fff;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;"
-      : "padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#ddd;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;flex-shrink:0;";
+      ? "padding:6px 13px;border-radius:999px;border:1px solid #a78bfa;background:#7c3aed;color:#fff;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;"
+      : "padding:6px 13px;border-radius:999px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#ddd;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;flex-shrink:0;";
   }
 
-  function renderAudios(tracks, label) {
-    audiosEl.innerHTML = "";
-    if (!tracks || !tracks.length) {
-      audioWrap.style.display = "none";
-      return;
-    }
-    audioWrap.style.display = "block";
-    tracks.forEach(function (t, idx) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.textContent = t.language || "Audio " + (idx + 1);
-      b.style.cssText = chipStyle(idx === 0);
-      b.onclick = function () {
-        Array.from(audiosEl.children).forEach(function (c) {
-          c.style.cssText = chipStyle(false);
-        });
-        b.style.cssText = chipStyle(true);
-        if (t.link) {
-          iframe.src = t.link;
-          status.textContent = "Playing: " + label + " · " + b.textContent;
-        }
-      };
-      audiosEl.appendChild(b);
+  function highlightEpisode(idx) {
+    currentEpIdx = idx;
+    const total = currentEpisodes.length || 1;
+    epLabel.textContent = idx + 1 + "/" + total;
+    Array.from(epsEl.children).forEach(function (c, i) {
+      c.style.background = i === idx ? "#7c3aed" : "rgba(255,255,255,0.06)";
+      c.style.borderColor = i === idx ? "#a78bfa" : "rgba(255,255,255,0.16)";
     });
   }
 
-  async function playEmbed(epId, label) {
+  function applyServer(idx, label) {
+    const s = currentServers[idx];
+    if (!s) return;
+    const sUrl = s.url || s.link || s.embed || s.src || "";
+    const tracks = decodeAudioData(sUrl);
+    currentAudioTracks = tracks || [];
+    audioSelect.innerHTML = "";
+    if (tracks && tracks.length) {
+      audioRow.style.display = "flex";
+      tracks.forEach(function (t, i) {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = t.language || "Audio " + (i + 1);
+        opt.style.background = "#111";
+        audioSelect.appendChild(opt);
+      });
+      iframe.src = tracks[0].link || sUrl;
+      status.textContent = "Playing: " + label + " · " + (tracks[0].language || s.name);
+      audioSelect.onchange = function () {
+        const ti = Number(audioSelect.value) || 0;
+        const tr = currentAudioTracks[ti];
+        if (tr && tr.link) {
+          iframe.src = tr.link;
+          status.textContent = "Playing: " + label + " · " + (tr.language || "Audio");
+        }
+      };
+    } else {
+      audioRow.style.display = "none";
+      iframe.src = sUrl;
+      status.textContent = "Playing: " + label + " · " + (s.name || "Server " + idx);
+    }
+  }
+
+  async function playEpisode(idx) {
+    const ep = currentEpisodes[idx];
+    const epId = ep ? ep.id || currentId : currentId;
+    const label = currentTitle + " S" + currentSeason + " E" + (idx + 1);
+    highlightEpisode(idx);
     status.textContent = "Loading stream for " + label + "...";
-    serversEl.innerHTML = "";
-    audiosEl.innerHTML = "";
-    audioWrap.style.display = "none";
+    serverSelect.innerHTML = "";
+    audioSelect.innerHTML = "";
+    audioRow.style.display = "none";
     try {
       const res = await fetch(
         "/api/embed/" + encodeURIComponent(epId) + "?provider=" + encodeURIComponent(prov.value)
       );
       const json = await res.json();
       const servers = (json.data && (json.data.servers || json.data.embeds)) || [];
-      if (!Array.isArray(servers) || !servers.length) {
+      currentServers = Array.isArray(servers) ? servers : [];
+      if (!currentServers.length) {
+        serverRow.style.display = "none";
         status.textContent = "No servers found for " + label;
-        serverWrap.style.display = "none";
         return;
       }
-      serverWrap.style.display = "block";
-
-      let defaultIdx = servers.findIndex(function (s) {
+      serverRow.style.display = "flex";
+      let defaultIdx = currentServers.findIndex(function (s) {
         return decodeAudioData(s.url || "");
       });
       if (defaultIdx < 0) defaultIdx = 0;
 
-      function selectServer(idx) {
-        Array.from(serversEl.children).forEach(function (c, i) {
-          c.style.cssText = chipStyle(i === idx);
-        });
-        const s = servers[idx];
-        const sUrl = s.url || s.link || s.embed || s.src || "";
-        const tracks = decodeAudioData(sUrl);
-        if (tracks) {
-          renderAudios(tracks, label);
-          iframe.src = tracks[0].link || sUrl;
-          status.textContent = "Playing: " + label + " · " + (tracks[0].language || s.name);
-        } else {
-          audioWrap.style.display = "none";
-          iframe.src = sUrl;
-          status.textContent = "Playing: " + label + " · " + (s.name || "Server " + idx);
-        }
-      }
-
-      servers.forEach(function (s, idx) {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.textContent = s.name || "Server " + (idx + 1);
-        b.style.cssText = chipStyle(idx === defaultIdx);
-        b.onclick = function () {
-          selectServer(idx);
-        };
-        serversEl.appendChild(b);
+      currentServers.forEach(function (s, i) {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = s.name || "Server " + (i + 1);
+        opt.style.background = "#111";
+        serverSelect.appendChild(opt);
       });
-      selectServer(defaultIdx);
+      serverSelect.value = String(defaultIdx);
+      serverSelect.onchange = function () {
+        applyServer(Number(serverSelect.value) || 0, label);
+      };
+      applyServer(defaultIdx, label);
     } catch (e) {
       status.textContent = "Error loading stream: " + e.message;
     }
   }
 
-  async function loadSeasonEpisodes(id, title, seasonNum) {
-    status.textContent = "Loading " + title + " · Season " + seasonNum + "...";
+  async function loadSeason(seasonNum) {
+    currentSeason = seasonNum;
+    seasonSelect.value = String(seasonNum);
+    Array.from(seasonsEl.children).forEach(function (c) {
+      c.style.cssText = chipStyle(c.dataset.s === String(seasonNum));
+    });
+    status.textContent = "Loading " + currentTitle + " · Season " + seasonNum + "...";
     epsEl.innerHTML = "";
     try {
       const res = await fetch(
         "/api/episodes/" +
-          encodeURIComponent(id) +
+          encodeURIComponent(currentId) +
           "/" +
           seasonNum +
           "?provider=" +
@@ -135,51 +157,61 @@
       );
       const json = await res.json();
       const eps = (json.data && json.data.episodes) || [];
-      if (!Array.isArray(eps) || !eps.length) {
+      currentEpisodes = Array.isArray(eps) ? eps : [];
+      if (!currentEpisodes.length) {
         epWrap.style.display = "none";
-        playEmbed(id, title);
+        currentEpisodes = [{ id: currentId, episode: 1 }];
+        playEpisode(0);
         return;
       }
       epWrap.style.display = "block";
-      eps.forEach(function (ep, idx) {
-        const num = ep.episode || idx + 1;
+      currentEpisodes.forEach(function (ep, idx) {
         const b = document.createElement("button");
         b.type = "button";
-        b.textContent = String(num);
-        b.title = ep.title || "Episode " + num;
+        b.textContent = String(ep.episode || idx + 1);
+        b.title = ep.title || "Episode " + (idx + 1);
         b.style.cssText =
           "height:36px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#fff;font-size:12.5px;font-weight:600;cursor:pointer;";
         b.onclick = function () {
-          Array.from(epsEl.children).forEach(function (c) {
-            c.style.background = "rgba(255,255,255,0.06)";
-            c.style.borderColor = "rgba(255,255,255,0.16)";
-          });
-          b.style.background = "#7c3aed";
-          b.style.borderColor = "#a78bfa";
-          playEmbed(ep.id || id, title + " S" + seasonNum + " E" + num);
+          playEpisode(idx);
         };
         epsEl.appendChild(b);
       });
-      if (epsEl.firstChild) epsEl.firstChild.click();
+      playEpisode(0);
     } catch (e) {
       status.textContent = "Failed to load episodes: " + e.message;
     }
   }
 
-  async function loadAnime(id, title) {
-    seasonsEl.innerHTML = "";
+  function loadAnime(id, title) {
+    currentId = id;
+    currentTitle = title;
+    controls.style.display = "flex";
     seasonWrap.style.display = "block";
+    seasonSelect.innerHTML = "";
+    seasonsEl.innerHTML = "";
+
     [1].forEach(function (sNum) {
+      const opt = document.createElement("option");
+      opt.value = String(sNum);
+      opt.textContent = "Season " + sNum;
+      opt.style.background = "#111";
+      seasonSelect.appendChild(opt);
+
       const b = document.createElement("button");
       b.type = "button";
+      b.dataset.s = String(sNum);
       b.textContent = "Season " + sNum;
       b.style.cssText = chipStyle(true);
       b.onclick = function () {
-        loadSeasonEpisodes(id, title, sNum);
+        loadSeason(sNum);
       };
       seasonsEl.appendChild(b);
     });
-    loadSeasonEpisodes(id, title, 1);
+    seasonSelect.onchange = function () {
+      loadSeason(Number(seasonSelect.value) || 1);
+    };
+    loadSeason(1);
   }
 
   async function doSearch() {
@@ -231,6 +263,12 @@
     }
   }
 
+  epPrev.addEventListener("click", function () {
+    if (currentEpIdx > 0) playEpisode(currentEpIdx - 1);
+  });
+  epNext.addEventListener("click", function () {
+    if (currentEpIdx + 1 < currentEpisodes.length) playEpisode(currentEpIdx + 1);
+  });
   btn.addEventListener("click", doSearch);
   qInput.addEventListener("keydown", function (e) {
     if (e.key === "Enter") doSearch();
