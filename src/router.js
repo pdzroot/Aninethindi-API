@@ -85,20 +85,24 @@ function setupRouter(app) {
     return res.status(403).sendFile(path.join(__dirname, '../public/403.html'));
   });
 
-  // CORS configuration - Only allow GET requests
+  // CORS configuration
   const corsOptions = {
     origin: getCorsOrigin(config.cors.origin),
     credentials: config.cors.credentials,
-    methods: ['GET', 'OPTIONS'],
+    methods: ['GET', 'POST', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   };
   app.use(cors(corsOptions));
+  app.use(express.json());
 
   // Compression middleware
   app.use(compression());
 
-  // Only allow GET requests for API routes
+  // Only allow GET requests for API routes (except POST /api/embed validator)
   app.use('/api', (req, res, next) => {
+    if (req.method === 'POST' && req.path === '/embed') {
+      return next();
+    }
     if (req.method !== 'GET' && req.method !== 'OPTIONS') {
       return res.status(405).json({
         error: 'Method Not Allowed',
@@ -106,6 +110,37 @@ function setupRouter(app) {
       });
     }
     next();
+  });
+
+  // Safe embed URL allowlist validator
+  const ALLOWED_EMBED_HOSTS = new Set([
+    'www.youtube.com',
+    'youtube.com',
+    'www.youtube-nocookie.com',
+    'player.vimeo.com',
+  ]);
+  app.post('/api/embed', (req, res) => {
+    const { embedUrl } = req.body || {};
+    if (!embedUrl || typeof embedUrl !== 'string') {
+      return res.status(400).json({ success: false, error: 'Embed URL required' });
+    }
+    try {
+      const url = new URL(embedUrl.trim());
+      if (url.protocol !== 'https:') {
+        return res.status(400).json({ success: false, error: 'Only HTTPS embed URLs are allowed' });
+      }
+      if (!ALLOWED_EMBED_HOSTS.has(url.hostname)) {
+        return res.status(403).json({ success: false, error: 'Video host not allowed' });
+      }
+      return res.json({
+        success: true,
+        playerType: 'iframe',
+        host: url.hostname,
+        embedUrl: url.href,
+      });
+    } catch {
+      return res.status(400).json({ success: false, error: 'Invalid URL' });
+    }
   });
 
   // Serve static files from public directory
