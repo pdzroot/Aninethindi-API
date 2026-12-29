@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/Renime.png" width="100" alt="Renime API" />
+<img src="public/aninetbox-logo.svg" width="100" alt="Renime API" />
 
 # Renime API
 
@@ -58,8 +58,8 @@ GET /api/providers
 ## Quick start
 
 ```bash
-git clone https://github.com/itzzzdark/Renime-API.git
-cd Renime-API
+git clone https://github.com/pdzroot/Aninethindi-API.git
+cd Aninethindi-API
 npm install
 cp .env.example .env
 npm run dev
