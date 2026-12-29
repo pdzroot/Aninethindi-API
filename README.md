@@ -2,7 +2,7 @@
 
 <img src="public/aninetbox-logo.svg" width="100" alt="AninetBox Hindi API" />
 
-# AninetHindi API
+# AninetBox Hindi API
 
 ### Hindi anime infrastructure, not another half-broken scraper.
 
@@ -118,7 +118,7 @@ CORS_ORIGIN=*
 ## Architecture
 
 ```
-Renime-API/
+Aninethindi-API/
 ├── public/                 # Landing, docs UI, 403, 404
 ├── src/
 │   ├── base/               # Provider-aware base URL
@@ -176,13 +176,13 @@ Errors:
 
 **AninetBox Hindi API**
 
-This project is attributed to **AninetBox Hindi API** only.
+Developed and maintained by **Piyush**. Based on original work by Dark & Pyro Team.
 
 ---
 
 ## License
 
-**ISC** · Copyright © 2025 **AninetBox Hindi API**
+**ISC** · Copyright © 2026 **Piyush** (AninetBox Hindi API) · Original work © 2025 Dark & Pyro Team
 
 ### Disclaimer
 
@@ -194,7 +194,7 @@ All media remains the property of its respective rights holders.
 
 <div align="center">
 
-**Build on Renime. Ship faster.**
+**Build on AninetBox. Ship faster.**
 
 Read [`docs.md`](docs.md) · open `/docs.html` · `npm run dev`
 

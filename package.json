@@ -1,7 +1,7 @@
 {
-  "name": "renime-api",
+  "name": "aninetbox-hindi-api",
   "version": "1.1.0",
-  "description": "Renime API \u2014 Hindi anime multi-provider REST scraper (AnimeSalt + WatchAnimeWorld). Educational use only.",
+  "description": "AninetBox Hindi API \u2014 Hindi anime multi-provider REST scraper (AnimeSalt + WatchAnimeWorld). Educational use only.",
   "main": "server.js",
   "scripts": {
     "dev": "node --watch server.js",
@@ -24,14 +24,14 @@
     "series-api",
     "data-extraction",
     "rest-api",
-    "renime",
+    "aninetbox",
     "hindi-anime",
     "hindi",
     "dubbed-anime"
   ],
-  "author": "Dark & Pyro Team",
+  "author": "Piyush",
   "license": "ISC",
-  "copyright": "Copyright (c) 2025 Dark & Pyro Team. All Rights Reserved.",
+  "copyright": "Copyright (c) 2026 Piyush. Original work Copyright (c) 2025 Dark & Pyro Team.",
   "disclaimer": "\u26a0\ufe0f LEGAL DISCLAIMER: This API is provided for educational and research purposes only. Users are responsible for ensuring their use complies with all applicable copyright laws and terms of service. The developers do not endorse or facilitate piracy. All content accessed through this API remains the property of its respective copyright holders. Use responsibly and respect intellectual property rights.",
   "dependencies": {
     "axios": "^1.6.2",
@@ -57,9 +57,9 @@
     "LICENSE",
     ".env.example"
   ],
-  "homepage": "https://github.com/itzzzdark/Renime-API",
+  "homepage": "https://github.com/pdzroot/Aninethindi-API",
   "repository": {
     "type": "git",
-    "url": "https://github.com/itzzzdark/Renime-API"
+    "url": "https://github.com/pdzroot/Aninethindi-API"
   }
 }
