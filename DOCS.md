@@ -882,7 +882,7 @@ type CatalogItem = {
 
 ## License & credit
 
-**ISC** · Copyright © 2026 **Piyush** (AninetBox Hindi API) · Original work © 2025 Dark & Pyro Team
+**ISC** · Copyright © 2026 **Piyush** (AninetBox Hindi API) 
 
 Educational use only. Respect copyright laws and third-party terms of service.
 
