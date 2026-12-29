@@ -176,7 +176,7 @@ Errors:
 
 **AninetBox Hindi API**
 
-Developed and maintained by **Piyush**. Based on original work by Dark & Pyro Team.
+Developed and maintained by **Piyush**.
 
 ---
 
