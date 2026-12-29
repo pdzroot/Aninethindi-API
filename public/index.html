@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Renime API — Hindi anime REST API. Multi-provider scraper for AnimeSalt & WatchAnimeWorld. Dark & Pyro Team." />
-  <link rel="icon" type="image/png" href="/Renime.png" />
-  <title>Renime API · Dark & Pyro Team</title>
+  <meta name="description" content="AninetBox Hindi API — Hindi anime REST API. Multi-provider scraper for AnimeSalt & WatchAnimeWorld. Dark & Pyro Team." />
+  <link rel="icon" type="image/png" href="/aninetbox-logo.svg" />
+  <title>AninetBox Hindi API · Dark & Pyro Team</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -307,8 +307,8 @@
 
   <nav class="nav">
     <a class="nav-brand" href="/">
-      <img src="/Renime.png" alt="" />
-      Renime API
+      <img src="/aninetbox-logo.svg" alt="" />
+      AninetBox Hindi API
     </a>
     <div class="nav-links">
       <a href="#features">Features</a>
@@ -321,14 +321,14 @@
   <div class="page">
     <section class="glass hero">
       <div class="logo-wrap">
-        <img src="/Renime.png" alt="Renime" class="logo" />
+        <img src="/aninetbox-logo.svg" alt="Renime" class="logo" />
       </div>
       <div class="badge-row">
         <span class="badge badge-live">Online</span>
         <span class="badge badge-multi">Multi-provider</span>
         <span class="badge badge-team">Dark &amp; Pyro Team</span>
       </div>
-      <h1>Renime API</h1>
+      <h1>AninetBox Hindi API</h1>
       <p class="lead">
         The Hindi anime API that just works. Multi-provider REST for AnimeSalt &amp; WatchAnimeWorld.
       </p>
@@ -341,7 +341,7 @@
           <i class="fa-solid fa-heart-pulse"></i>
           Health check
         </a>
-        <a class="btn btn-ghost" href="https://github.com/itzzzdark/Renime-API" target="_blank" rel="noopener">
+        <a class="btn btn-ghost" href="https://github.com/pdzroot/Aninethindi-API" target="_blank" rel="noopener">
           <i class="fa-brands fa-github"></i>
           GitHub
         </a>
@@ -354,6 +354,110 @@
       <div class="glass stat"><div class="stat-value">JSON</div><div class="stat-label">Responses</div></div>
       <div class="glass stat"><div class="stat-value">REST</div><div class="stat-label">Interface</div></div>
     </div>
+
+    <section class="glass" id="player-box" style="margin-top:20px;padding:18px;border-radius:20px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+        <div style="font-weight:700;font-size:15px;">Live Play Stream Box</div>
+        <select id="ab-provider" style="background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.16);border-radius:10px;padding:6px 10px;font-size:12px;">
+          <option value="animesalt" style="background:#111;">AnimeSalt</option>
+          <option value="watchanimeworld" style="background:#111;">WatchAnimeWorld</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <input id="ab-search" type="text" placeholder="Search Hindi anime (e.g. naruto, solo leveling)..." style="flex:1;min-width:0;background:rgba(255,255,255,0.07);color:#fff;border:1px solid rgba(255,255,255,0.16);border-radius:12px;padding:10px 12px;font-size:13px;outline:none;" />
+        <button id="ab-search-btn" type="button" class="btn btn-primary" style="width:auto;padding:10px 16px;font-size:13px;">Search</button>
+      </div>
+      <div id="ab-status" style="font-size:12px;color:rgba(255,255,255,0.65);margin-bottom:10px;">Search any Hindi anime to load episodes &amp; play inside the stream box.</div>
+      <div id="ab-results" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;"></div>
+      <div id="ab-episodes" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;max-height:140px;overflow-y:auto;margin-bottom:12px;"></div>
+      <div style="position:relative;width:100%;aspect-ratio:16/9;background:#050508;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,0.12);">
+        <iframe id="ab-iframe" title="AninetBox Hindi Stream Player" allowfullscreen allow="autoplay; encrypted-media; fullscreen" style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe>
+      </div>
+    </section>
+
+    <script>
+      (function(){
+        const qInput = document.getElementById('ab-search');
+        const btn = document.getElementById('ab-search-btn');
+        const prov = document.getElementById('ab-provider');
+        const status = document.getElementById('ab-status');
+        const resultsEl = document.getElementById('ab-results');
+        const epsEl = document.getElementById('ab-episodes');
+        const iframe = document.getElementById('ab-iframe');
+
+        async function playEmbed(epId, label) {
+          status.textContent = 'Loading stream for ' + label + '...';
+          try {
+            const res = await fetch('/api/embed/' + encodeURIComponent(epId) + '?provider=' + encodeURIComponent(prov.value));
+            const json = await res.json();
+            const list = (json.data && (json.data.embeds || json.data.servers || json.data)) || [];
+            const first = Array.isArray(list) ? list[0] : null;
+            const url = first ? (first.url || first.link || first.embed || first.src) : '';
+            if (!url) { status.textContent = 'No embed stream found for ' + label; return; }
+            iframe.src = url;
+            status.textContent = 'Playing: ' + label;
+          } catch (e) {
+            status.textContent = 'Error loading stream: ' + e.message;
+          }
+        }
+
+        async function loadEpisodes(id, title) {
+          status.textContent = 'Loading episodes for ' + title + '...';
+          epsEl.innerHTML = '';
+          try {
+            const res = await fetch('/api/episodes/' + encodeURIComponent(id) + '/1?provider=' + encodeURIComponent(prov.value));
+            const json = await res.json();
+            const eps = (json.data && (json.data.episodes || json.data)) || [];
+            if (!Array.isArray(eps) || !eps.length) {
+              playEmbed(id, title);
+              return;
+            }
+            eps.forEach(function(ep, idx){
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.textContent = ep.number || ep.episode || (idx + 1);
+              b.style.cssText = 'height:34px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.08);color:#fff;font-size:12px;font-weight:600;cursor:pointer;';
+              b.onclick = function(){ playEmbed(ep.id || ep.slug || id, title + ' E' + b.textContent); };
+              epsEl.appendChild(b);
+            });
+            status.textContent = 'Select an episode (' + eps.length + ' found) for ' + title;
+          } catch (e) {
+            status.textContent = 'Failed to load episodes: ' + e.message;
+          }
+        }
+
+        async function doSearch() {
+          const q = qInput.value.trim();
+          if (!q) return;
+          status.textContent = 'Searching "' + q + '"...';
+          resultsEl.innerHTML = '';
+          epsEl.innerHTML = '';
+          try {
+            const res = await fetch('/api/search?q=' + encodeURIComponent(q) + '&provider=' + encodeURIComponent(prov.value));
+            const json = await res.json();
+            const items = (json.data && (json.data.results || json.data)) || [];
+            if (!Array.isArray(items) || !items.length) {
+              status.textContent = 'No results found for "' + q + '"';
+              return;
+            }
+            status.textContent = 'Select an anime (' + items.length + ' results):';
+            items.slice(0, 12).forEach(function(item){
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.textContent = item.title || item.id;
+              b.style.cssText = 'white-space:nowrap;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.08);color:#fff;font-size:12px;cursor:pointer;flex-shrink:0;';
+              b.onclick = function(){ loadEpisodes(item.id, item.title || item.id); };
+              resultsEl.appendChild(b);
+            });
+          } catch (e) {
+            status.textContent = 'Search error: ' + e.message;
+          }
+        }
+
+        btn.addEventListener('click', doSearch);
+        qInput.addEventListener('keydown', function(e){ if (e.key === 'Enter') doSearch(); });
+      })();
+    </script>
 
     <section class="section" id="features" style="animation-delay:0.2s">
       <div class="section-head">
@@ -424,7 +528,7 @@
       <div class="glass code-block">
         <span class="copy-hint">bash</span>
         <pre><span class="comment"># clone &amp; run</span>
-<span class="prompt">$</span> git clone https://github.com/itzzzdark/Renime-API.git
+<span class="prompt">$</span> git clone https://github.com/pdzroot/Aninethindi-API.git
 <span class="prompt">$</span> cd Renime-API && npm install && cp .env.example .env
 <span class="prompt">$</span> npm run dev
 
@@ -452,7 +556,7 @@
       <div class="footer-links">
         <a href="/docs.html">Documentation</a>
         <a href="/api/health">Health</a>
-        <a href="https://github.com/itzzzdark/Renime-API" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/pdzroot/Aninethindi-API" target="_blank" rel="noopener">GitHub</a>
       </div>
       <div>Built by <strong>Dark &amp; Pyro Team</strong> · © 2025</div>
     </footer>
