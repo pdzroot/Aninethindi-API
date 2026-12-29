@@ -2,7 +2,7 @@
 
 <img src="public/aninetbox-logo.svg" width="100" alt="Renime API" />
 
-# Renime API
+# AninetHindi API
 
 ### Hindi anime infrastructure, not another half-broken scraper.
 
