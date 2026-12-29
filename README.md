@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/aninetbox-logo.svg" width="100" alt="Renime API" />
+<img src="public/aninetbox-logo.svg" width="100" alt="AninetBox Hindi API" />
 
 # AninetHindi API
 
@@ -12,7 +12,7 @@ Home · search · details · seasons · embeds · categories — **one JSON cont
 [![Node](https://img.shields.io/badge/Node.js-≥18-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![Express](https://img.shields.io/badge/Express-4-black?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com)
 [![License](https://img.shields.io/badge/License-ISC-3b82f6?style=for-the-badge)](LICENSE)
-[![Team](https://img.shields.io/badge/Dark%20%26%20Pyro-Team-a78bfa?style=for-the-badge)](#credit)
+[![Team](https://img.shields.io/badge/AninetBox%20Hindi-Team-a78bfa?style=for-the-badge)](#credit)
 
 **[Full API docs → `docs.md`](docs.md)** · **Live UI → `/docs.html`**
 
@@ -20,12 +20,12 @@ Home · search · details · seasons · embeds · categories — **one JSON cont
 
 ---
 
-> **Educational & research use only.** Renime does not host video.  
+> **Educational & research use only.** AninetBox Hindi API does not host video.  
 > You are responsible for copyright compliance and site terms.
 
 ---
 
-## Why Renime
+## Why AninetBox Hindi API
 
 | Pillar | What you get |
 |--------|----------------|
@@ -174,15 +174,15 @@ Errors:
 
 ## Credit
 
-**Dark & Pyro Team**
+**AninetBox Hindi API**
 
-This project is attributed to **Dark & Pyro Team** only.
+This project is attributed to **AninetBox Hindi API** only.
 
 ---
 
 ## License
 
-**ISC** · Copyright © 2025 **Dark & Pyro Team**
+**ISC** · Copyright © 2025 **AninetBox Hindi API**
 
 ### Disclaimer
 

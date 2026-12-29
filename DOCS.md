@@ -1,9 +1,9 @@
-# Renime API — Full Documentation
+# AninetBox Hindi API — Full Documentation
 
 > **Version:** 1.1.0  
 > **Base URL (local):** `http://localhost:3000`  
 > **API prefix:** `/api`  
-> **Team:** Dark & Pyro Team  
+> **Team:** AninetBox Hindi API  
 > **Scope:** Educational & research use only
 
 This document covers **every public endpoint**, query/path parameters, example requests, and **example JSON responses**.
@@ -882,10 +882,10 @@ type CatalogItem = {
 
 ## License & credit
 
-**ISC** · Copyright © 2025 **Dark & Pyro Team**
+**ISC** · Copyright © 2025 **AninetBox Hindi API**
 
 Educational use only. Respect copyright laws and third-party terms of service.
 
 ---
 
-*Renime API — Hindi anime REST, built to ship.*
+*AninetBox Hindi API — Hindi anime REST, built to ship.*
