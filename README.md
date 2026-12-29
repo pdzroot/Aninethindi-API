@@ -176,7 +176,7 @@ Errors:
 
 **AninetBox Hindi API**
 
-Developed and maintained by **Piyush**.
+Copyright © 2026 **Piyush** (AninetBox Hindi API).
 
 ---
 

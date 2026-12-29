@@ -1,7 +1,7 @@
 /**
  * Response Middleware
  * Automatically wraps API responses with success, timestamp, etc.
- * Copyright (c) 2025 Dark & Pyro Team
+ * Copyright © 2026 Piyush (AninetBox Hindi API) — modified/maintained version
  * ⚠️ Educational use only. Respect copyright laws.
  */
 

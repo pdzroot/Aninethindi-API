@@ -68,7 +68,8 @@
   }
 
   function setStreamUrl(url) {
-    if (!url) return;
+    if (!url) { iframe.removeAttribute("src"); return; }
+    // Keep provider playback inside the player box; do not navigate the top page.
     iframe.src = url;
   }
 
@@ -178,7 +179,8 @@
       epWrap.style.display = "block";
       // Use the first real episode thumbnail for the selected anime banner if needed
       const firstReal = currentEpisodes.find(function (e) { return isRealImg(e.image); });
-      if (firstReal && selectedImg && !isRealImg(selectedImg.src)) {
+      if (firstReal && selectedImg && (!selectedImg.src || selectedImg.src.endsWith("/aninetbox-logo.svg"))) {
+        selectedImg.onerror = function () { selectedImg.src = "/aninetbox-logo.svg"; };
         selectedImg.src = firstReal.image;
       }
       if (selectedMeta) {
@@ -216,6 +218,8 @@
           selectedImg.src = "/aninetbox-logo.svg";
         };
         selectedImg.src = isRealImg(imgUrl) ? imgUrl : "/aninetbox-logo.svg";
+        selectedImg.loading = "lazy";
+        selectedImg.referrerPolicy = "no-referrer";
       }
     }
     controls.style.display = "flex";
@@ -242,10 +246,11 @@
       }
     } catch {}
 
-    // If only [1] returned, quickly probe season 2..5 in parallel
+    // If provider metadata only exposes Season 1, probe a wider range.
+    // Only seasons with actual episode data are added to the UI.
     if (seasonNums.length === 1 && seasonNums[0] === 1) {
       const checks = await Promise.all(
-        [2, 3, 4, 5].map(function (sn) {
+        Array.from({ length: 12 }, function (_, i) { return i + 2; }).map(function (sn) {
           return fetch(
             "/api/episodes/" + encodeURIComponent(id) + "/" + sn + "?provider=" + encodeURIComponent(prov.value)
           )
