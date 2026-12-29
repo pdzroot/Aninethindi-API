@@ -4,6 +4,10 @@
   const prov = document.getElementById("ab-provider");
   const status = document.getElementById("ab-status");
   const resultsEl = document.getElementById("ab-results");
+  const selectedBox = document.getElementById("ab-selected");
+  const selectedImg = document.getElementById("ab-selected-img");
+  const selectedTitle = document.getElementById("ab-selected-title");
+  const selectedMeta = document.getElementById("ab-selected-meta");
   const controls = document.getElementById("ab-controls");
   const seasonSelect = document.getElementById("ab-season-select");
   const epPrev = document.getElementById("ab-ep-prev");
@@ -165,6 +169,14 @@
         return;
       }
       epWrap.style.display = "block";
+      // Use the first real episode thumbnail for the selected anime banner if needed
+      const firstReal = currentEpisodes.find(function (e) { return isRealImg(e.image); });
+      if (firstReal && selectedImg && !isRealImg(selectedImg.src)) {
+        selectedImg.src = firstReal.image;
+      }
+      if (selectedMeta) {
+        selectedMeta.textContent = "Season " + seasonNum + " · " + currentEpisodes.length + " episodes";
+      }
       currentEpisodes.forEach(function (ep, idx) {
         const b = document.createElement("button");
         b.type = "button";
@@ -183,9 +195,18 @@
     }
   }
 
-  function loadAnime(id, title) {
+  function loadAnime(id, title, imgUrl) {
     currentId = id;
     currentTitle = title;
+    // Hide search results after selection and show clean selected anime banner
+    resultsEl.innerHTML = "";
+    if (selectedBox) {
+      selectedBox.style.display = "flex";
+      selectedTitle.textContent = title;
+      selectedMeta.textContent = "Loading episodes...";
+      if (isRealImg(imgUrl)) selectedImg.src = imgUrl;
+      else selectedImg.src = "";
+    }
     controls.style.display = "flex";
     seasonWrap.style.display = "block";
     seasonSelect.innerHTML = "";
@@ -254,7 +275,7 @@
         span.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;";
         card.appendChild(span);
         card.onclick = function () {
-          loadAnime(item.id, item.title || item.id);
+          loadAnime(item.id, item.title || item.id, item.image || "");
         };
         resultsEl.appendChild(card);
       });

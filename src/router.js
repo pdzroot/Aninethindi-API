@@ -34,7 +34,19 @@ function getAllowedOrigins() {
 
 function setupRouter(app) {
   // Security middleware
-  app.use(helmet());
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+          "frame-src": ["'self'", "https:", "http:"],
+          "img-src": ["'self'", "data:", "https:", "http:"],
+          "media-src": ["'self'", "https:", "http:", "blob:"],
+        },
+      },
+      crossOriginEmbedderPolicy: false,
+    })
+  );
 
   // Origin blocking middleware for API routes only
   app.use('/api', (req, res, next) => {
